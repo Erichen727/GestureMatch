@@ -1,0 +1,59 @@
+<mujoco model="expressive_face">
+  <compiler angle="radian"/>
+  <option timestep="0.005" gravity="0 0 0" integrator="implicitfast"/>
+  <visual><global offwidth="640" offheight="480"/><quality shadowsize="2048"/></visual>
+  <default>
+    <geom contype="0" conaffinity="0"/>
+    <joint damping="1" armature="0.01" limited="true"/>
+    <position kp="30" ctrllimited="true"/>
+  </default>
+  <worldbody>
+    <light pos="0 -1 1" dir="0 1 -0.6" diffuse="0.9 0.9 0.9"/>
+    <camera name="front" pos="0 -0.9 0" xyaxes="1 0 0 0 0 1" fovy="30"/>
+    <geom name="head" type="ellipsoid" size="0.13 0.055 0.17" rgba="0.84 0.65 0.49 1"/>
+    <!-- Negative Y is the front; positive X is the subject's left. -->
+    <geom type="sphere" pos="0.049 -0.054 0.044" size="0.025" rgba="0.98 0.98 0.98 1"/>
+    <geom type="sphere" pos="-0.049 -0.054 0.044" size="0.025" rgba="0.98 0.98 0.98 1"/>
+    <geom type="sphere" pos="0.049 -0.078 0.044" size="0.009" rgba="0.08 0.10 0.12 1"/>
+    <geom type="sphere" pos="-0.049 -0.078 0.044" size="0.009" rgba="0.08 0.10 0.12 1"/>
+    <body name="lid_left" pos="0.049 -0.085 0.072">
+      <joint name="lid_left_joint" type="slide" axis="0 0 -1" range="0 0.028"/>
+      <geom type="ellipsoid" size="0.027 0.006 0.014" mass="0.03" rgba="0.84 0.65 0.49 1"/>
+    </body>
+    <body name="lid_right" pos="-0.049 -0.085 0.072">
+      <joint name="lid_right_joint" type="slide" axis="0 0 -1" range="0 0.028"/>
+      <geom type="ellipsoid" size="0.027 0.006 0.014" mass="0.03" rgba="0.84 0.65 0.49 1"/>
+    </body>
+    <body name="brow_left" pos="0.049 -0.057 0.095">
+      <joint name="brow_left_joint" type="slide" axis="0 0 1" range="0 0.018"/>
+      <geom type="ellipsoid" size="0.029 0.008 0.006" mass="0.03" rgba="0.19 0.12 0.08 1"/>
+    </body>
+    <body name="brow_right" pos="-0.049 -0.057 0.095">
+      <joint name="brow_right_joint" type="slide" axis="0 0 1" range="0 0.018"/>
+      <geom type="ellipsoid" size="0.029 0.008 0.006" mass="0.03" rgba="0.19 0.12 0.08 1"/>
+    </body>
+    <geom name="nose" type="ellipsoid" pos="0 -0.063 0" size="0.012 0.018 0.018" rgba="0.76 0.55 0.43 1"/>
+    <geom name="mouth" type="ellipsoid" pos="0 -0.055 -0.067" size="0.043 0.009 0.022" rgba="0.20 0.045 0.05 1"/>
+    <body name="lower_lip" pos="0 -0.067 -0.066">
+      <joint name="jaw_joint" type="slide" axis="0 0 -1" range="0 0.024"/>
+      <geom type="ellipsoid" size="0.041 0.006 0.009" mass="0.04" rgba="0.73 0.32 0.29 1"/>
+    </body>
+    <body name="smile_left" pos="0.041 -0.067 -0.066">
+      <joint name="smile_left_joint" type="slide" axis="0 0 1" range="0 0.016"/>
+      <geom type="sphere" size="0.008" mass="0.02" rgba="0.73 0.32 0.29 1"/>
+    </body>
+    <body name="smile_right" pos="-0.041 -0.067 -0.066">
+      <joint name="smile_right_joint" type="slide" axis="0 0 1" range="0 0.016"/>
+      <geom type="sphere" size="0.008" mass="0.02" rgba="0.73 0.32 0.29 1"/>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="blink_left" joint="lid_left_joint" ctrlrange="0 0.028"/>
+    <position name="blink_right" joint="lid_right_joint" ctrlrange="0 0.028"/>
+    <position name="brow_left" joint="brow_left_joint" ctrlrange="0 0.018"/>
+    <position name="brow_right" joint="brow_right_joint" ctrlrange="0 0.018"/>
+    <position name="jaw" joint="jaw_joint" ctrlrange="0 0.024"/>
+    <position name="smile_left" joint="smile_left_joint" ctrlrange="0 0.016"/>
+    <position name="smile_right" joint="smile_right_joint" ctrlrange="0 0.016"/>
+  </actuator>
+</mujoco>

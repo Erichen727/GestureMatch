@@ -1,0 +1,5 @@
+mediapipe>=0.10.21,<0.11
+mujoco>=3.2,<4
+opencv-python>=4.9,<5
+numpy>=1.26,<3
+jupyterlab>=4,<5
