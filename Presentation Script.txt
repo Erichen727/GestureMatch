@@ -1,0 +1,108 @@
+MEME-MATCHING GESTURE DETECTOR
+Presentation Script
+
+INTRODUCTION
+
+Hi everyone. Our project is a meme-matching gesture detector. It uses a webcam to track a person's facial expression and hand position, then finds the meme in our collection that most closely matches what the person is doing.
+
+The program uses OpenCV to load images and capture webcam frames, and MediaPipe to detect facial and hand landmarks. From those detections, we calculate features, compare them with the memes, and display the closest match.
+
+OVERALL FLOW
+
+The program has two main stages.
+
+First, it prepares the meme collection. It loads each meme image, detects its face and hands, and stores a set of features describing the expression and gesture.
+
+Second, it runs the webcam. It detects the same features on the person, compares them with the stored meme features, and displays the best match.
+
+The key idea is that we use the same feature calculations for the memes and the webcam. That gives us values we can compare.
+
+FACIAL FEATURES
+
+MediaPipe gives us two kinds of face information. The first is facial landmarks: points around the eyes, eyebrows, mouth, and the rest of the face. The second is blendshapes: scores describing movements such as smiling, blinking, or opening the jaw.
+
+Our expression_features function combines those outputs into a dictionary of 19 features. Some come from blendshapes. For example, we average the left and right smile scores to get an overall smile value.
+
+Other features come from landmark measurements. For example, mouth opening is the distance between two lip landmarks divided by the distance between the eyes. Using the eye distance as a reference makes the measurement less dependent on how close the face is to the camera.
+
+We also calculate directions across and up the face. These help us measure features such as eyebrow height and mouth-corner lift relative to the face, even if the head is tilted.
+
+The function returns one value per feature, including eye opening, brow position, smile, jaw opening, and smirk. If MediaPipe cannot detect a usable face, it returns None.
+
+HAND FEATURES
+
+For hands, the program finds the center of the palm and measures its position relative to the face. That position is also scaled using the distance between the eyes.
+
+The program estimates the straightness of four fingers by comparing each finger's base-to-tip distance with its length along the joints. A straighter finger has a value closer to one.
+
+So, for each detected hand, we keep its position and its four finger-straightness values.
+
+PREPARING THE MEMES
+
+Before the webcam comparison begins, the program processes every meme image. It runs the face and hand detectors, then stores the facial features and hand information for each meme.
+
+The facial features form a table: each row is a meme, and each column is a feature. The program uses that table to calculate a median and standard deviation for every feature.
+
+The median values form what we call the meme reference. This is not one selected meme. It is a collection of middle values: the middle smile value, the middle jaw-opening value, and so on.
+
+CALIBRATION
+
+When the webcam starts, the program first waits about 30 frames so the camera and the user's face can settle. Then it asks the user to relax their face, collects 45 valid frames, and takes the median of each facial feature across those frames. This becomes the user's personal baseline. If the face leaves the frame during calibration, it starts over, and the user can press C at any time to recalibrate.
+
+After calibration, the program measures how much each feature has changed from the user's resting face. It then adds that change to the meme reference.
+
+For example, if my smile value rises by 0.3 from my resting face, the program compares that change around the meme reference. This helps account for the fact that different people have different resting expressions.
+
+The webcam features are also smoothed over time, which helps reduce sudden changes between frames.
+
+FACIAL SCORING
+
+To compare expressions, the program turns the 19 features into a vector.
+
+For each feature, it subtracts the meme median and divides by that feature's standard deviation. This produces a z-score, which describes how far the value is from the reference relative to how much that feature varies in the meme collection.
+
+The program clips each z-score between negative three and three, then applies a weight. Eye and eyebrow features get a weight of 1.3, while mouth features get a weight of 1.0.
+
+Finally, it adds a constant neutral value of 1.5. That gives us a vector with 20 numbers for each meme and another vector for the user's current expression. The neutral value means a relaxed face matches the deadpan memes, and the user has to make a clear expression before the match moves away from them.
+
+The program compares the user's vector with each meme vector using cosine similarity. It converts that similarity into a difference by calculating one minus the similarity. A lower face difference means a closer match.
+
+HAND SCORING AND FINAL RANKING
+
+The program adds a hand penalty to the face difference. If both the user and the meme have hands, it compares their positions and finger shapes. If neither has a hand, there is no penalty. If the meme has a hand but the user does not, the penalty is 0.4, and if the user has a hand but the meme does not, it is 1.0.
+
+The hand difference is multiplied by 0.5 and added to the face difference.
+
+For each meme, the program calculates the score twice: once using the user's expression and hands normally, and once with left and right mirrored. Mirroring flips only the one-sided features, such as wink, smirk, and one raised eyebrow, along with the hand's left-right position. It keeps the lower score. This allows a gesture on one side to match a meme showing it on the other side.
+
+Finally, it sorts the memes by their total difference and displays the one with the lowest score.
+
+DEMO
+
+[Start the webcam.]
+
+I'll start by looking at the window and keeping a relaxed face while the program collects the 45 calibration frames. This establishes my personal resting expression.
+
+[Wait for calibration to finish.]
+
+Now the program is comparing my expression with all the memes. The selected meme appears beside the webcam feed. If the match ever drifts, I can press C to recalibrate.
+
+[Make a clear smile, then pause.]
+
+When I smile, the smile-related features change from my baseline. The program updates the scores and selects a meme with a similar expression.
+
+[Open your mouth or raise your eyebrows, then pause.]
+
+Now I'll change a different group of facial features. You can see whether the selected meme changes as the new expression becomes a closer match.
+
+[Raise a hand near your face and change its position or finger shape.]
+
+The hand detector also measures my hand relative to my face. Moving my hand or changing its shape can change the hand penalty and therefore the final match.
+
+[Optionally repeat a gesture on the other side.]
+
+The program also checks a mirrored version, so a gesture can match a meme even when it appears on the opposite side.
+
+CLOSING
+
+This project combines face tracking, hand tracking, calibration, and similarity scoring to choose a meme in real time. The final result depends on both the webcam detections and the meme collection used to build the reference and feature scales.
